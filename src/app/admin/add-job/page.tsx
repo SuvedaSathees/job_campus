@@ -13,6 +13,7 @@ import { toast } from "sonner";
 export default function AddJob() {
   const router = useRouter();
   const { user } = useAuth();
+  const [classification, setClassification] = useState<"IT" | "Govt">("IT");
   const [f, setF] = useState({
     title: "",
     company: "",
@@ -29,6 +30,15 @@ export default function AddJob() {
   });
   const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
+
+  const handleClassificationChange = (v: "IT" | "Govt") => {
+    setClassification(v);
+    if (v === "Govt") {
+      setF((prev) => ({ ...prev, category: "Government-jobs" }));
+    } else {
+      setF((prev) => ({ ...prev, category: "Software Engineer" }));
+    }
+  };
 
   return (
     <DashboardShell title="Add Job" nav={adminNav} requireRole="admin">
@@ -64,12 +74,38 @@ export default function AddJob() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Text label="Job Title" v={f.title} on={set("title")} />
           <Text label="Company Name" v={f.company} on={set("company")} />
-          <Select
-            label="Category"
-            v={f.category}
-            on={set("category")}
-            options={CATEGORIES.map((c) => c.name)}
-          />
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Job Sector / Classification</label>
+            <select
+              value={classification}
+              onChange={(e) => handleClassificationChange(e.target.value as "IT" | "Govt")}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            >
+              <option value="IT">IT / Corporate Job</option>
+              <option value="Govt">Government Job</option>
+            </select>
+          </div>
+
+          {classification === "IT" ? (
+            <Select
+              label="Category"
+              v={f.category}
+              on={set("category")}
+              options={CATEGORIES.map((c) => c.name).filter((name) => name !== "Government-jobs")}
+            />
+          ) : (
+            <div>
+              <label className="mb-1 block text-sm font-medium">Category</label>
+              <input
+                type="text"
+                disabled
+                value="Government-jobs"
+                className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-muted-foreground cursor-not-allowed"
+              />
+            </div>
+          )}
+
           <Select
             label="Location"
             v={f.location}
